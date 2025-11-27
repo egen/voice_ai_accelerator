@@ -11,6 +11,7 @@ import { TranscriptsView } from "./components/TranscriptsView";
 import { TranscriptViewer } from "./components/TranscriptViewer";
 import LiveCallScreen from "./components/LiveCallScreen";
 import { SimpleDialog } from "./components/SimpleDialog";
+import { Toaster } from "./components/ui/sonner";
 import { useState } from "react";
 import { useEffect } from "react";
 import { BotProfilesList } from "./components/BotProfilesList";
@@ -18,15 +19,13 @@ import { BotProfilesList } from "./components/BotProfilesList";
 type ViewType = "dashboard" | "reports" | "bot-detail" | "transcripts" | "transcript-viewer" | "bot-profiles" | "live-call";
 
 interface Bot {
+  id: string;
   name: string;
   status: string;
   industry: string;
   model: string;
-  prompts: string;
+  prompts?: string;
   description?: string;
-  apiKey?: string;
-  maxTokens?: number;
-  temperature?: number;
 }
 
 export default function App() {
@@ -65,10 +64,8 @@ export default function App() {
     setCurrentView("bot-detail");
   };
 
-  const handleBotUpdate = (updatedBot: Bot) => {
-    // Here you would typically update the bot in your data store
-    console.log("Bot updated:", updatedBot);
-    setSelectedBot(updatedBot);
+  const handleBotUpdate = () => {
+    console.log("Bot updated successfully");
   };
 
   const handleViewTranscripts = () => {
@@ -86,19 +83,7 @@ export default function App() {
   };
 
   function handleBotProfileView(botProfile: any) {
-    // Convert BotProfile to Bot type
-    const bot: Bot = {
-      name: botProfile.name,
-      status: botProfile.status,
-      industry: botProfile.industry,
-      model: botProfile.model,
-      prompts: '',
-      description: botProfile.description,
-      apiKey: '',
-      maxTokens: 0,
-      temperature: 0.7,
-    };
-    handleBotSelect(bot);
+    handleBotSelect(botProfile);
   }
 
 
@@ -168,7 +153,8 @@ export default function App() {
         />
       </SimpleDialog>
 
-
+      {/* Toast Notifications */}
+      <Toaster position="top-right" richColors closeButton />
 
       {/* Fixed header styles */}
       <style>{`

@@ -24,9 +24,11 @@ export function SimpleDialog({ open, onClose, children }: SimpleDialogProps) {
         borderRadius: "8px",
         minWidth: "500px",
         maxWidth: "90vw",
+        maxHeight: "90vh",
         boxShadow: "0 8px 32px rgba(0,0,0,0.2)",
         zIndex: 10000,
-        overflow: "visible"
+        overflow: "auto",
+        position: "relative"
       }}>
         {children}
       </div>
