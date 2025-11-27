@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { Badge } from "./ui/badge";
-import { Eye, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { Eye, ChevronLeft, ChevronRight, ArrowLeft, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 interface Transcript {
   id: string;
@@ -22,211 +23,65 @@ interface TranscriptsViewProps {
 
 export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
-  
-  // Sample transcript data
-  const transcripts: Transcript[] = [
-    {
-      id: "TXN-001",
-      created: "2024-10-09 14:30:25",
-      duration: "3:45",
-      status: "answered",
-      quality: "high",
-      features: ["Recording", "Transcript"],
-      audioUrl: "/sample-audio.mp3",
-      rawData: {
-        id: "TXN-001",
-        timestamp: "2024-10-09T14:30:25.000Z",
-        caller: {
-          phone: "+1234567890",
-          location: "New York, NY"
-        },
-        transcript: "Hello, I need help with my account...",
-        sentiment: "neutral",
-        confidence: 0.95
+  const [isLoading, setIsLoading] = useState(true);
+  const [transcripts, setTranscripts] = useState<Transcript[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const itemsPerPage = 10;
+
+  useEffect(() => {
+    fetchTranscripts();
+  }, [currentPage]);
+
+  const fetchTranscripts = async () => {
+    setIsLoading(true);
+    try {
+      const offset = (currentPage - 1) * itemsPerPage;
+      const response = await fetch(
+        `https://voice-ai-accelerator-844712207023.us-central1.run.app/v1/transcripts/?limit=${itemsPerPage}&offset=${offset}`,
+        {
+          headers: {
+            'accept': 'application/json'
+          }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch transcripts: ${response.status}`);
       }
-    },
-    {
-      id: "TXN-002",
-      created: "2024-10-09 13:15:42",
-      duration: "2:18",
-      status: "declined",
-      quality: "medium",
-      features: ["Recording", "Transcript"],
-      audioUrl: "/sample-audio-2.mp3",
-      rawData: {
-        id: "TXN-002",
-        timestamp: "2024-10-09T13:15:42.000Z",
-        caller: {
-          phone: "+1987654321",
-          location: "Los Angeles, CA"
-        },
-        transcript: "I'm calling about my order status...",
-        sentiment: "frustrated",
-        confidence: 0.87
-      }
-    },
-    {
-      id: "TXN-003",
-      created: "2024-10-09 12:05:18",
-      duration: "5:32",
-      status: "answered",
-      quality: "low",
-      features: ["Recording"],
-      audioUrl: "/sample-audio-3.mp3",
-      rawData: {
-        id: "TXN-003",
-        timestamp: "2024-10-09T12:05:18.000Z",
-        caller: {
-          phone: "+1555123456",
-          location: "Chicago, IL"
-        },
-        transcript: "Can you help me with technical support?",
-        sentiment: "concerned",
-        confidence: 0.72
-      }
-    },
-    {
-      id: "TXN-004",
-      created: "2024-10-09 11:22:35",
-      duration: "1:45",
-      status: "unknown",
-      quality: "high",
-      features: ["Transcript"],
-      audioUrl: "/sample-audio-4.mp3",
-      rawData: {
-        id: "TXN-004",
-        timestamp: "2024-10-09T11:22:35.000Z",
-        caller: {
-          phone: "+1666789012",
-          location: "Miami, FL"
-        },
-        transcript: "I have a question about billing...",
-        sentiment: "neutral",
-        confidence: 0.91
-      }
-    },
-    {
-      id: "TXN-005",
-      created: "2024-10-09 10:45:12",
-      duration: "4:15",
-      status: "answered",
-      quality: "medium",
-      features: ["Recording", "Transcript"],
-      audioUrl: "/sample-audio-5.mp3",
-      rawData: {
-        id: "TXN-005",
-        timestamp: "2024-10-09T10:45:12.000Z",
-        caller: {
-          phone: "+1777890123",
-          location: "Seattle, WA"
-        },
-        transcript: "I need to update my payment information...",
-        sentiment: "satisfied",
-        confidence: 0.88
-      }
-    },
-    {
-      id: "TXN-006",
-      created: "2024-10-09 09:30:45",
-      duration: "6:22",
-      status: "answered",
-      quality: "high",
-      features: ["Recording", "Transcript", "Sentiment"],
-      audioUrl: "/sample-audio-6.mp3",
-      rawData: {
-        id: "TXN-006",
-        timestamp: "2024-10-09T09:30:45.000Z",
-        caller: {
-          phone: "+1888901234",
-          location: "Denver, CO"
-        },
-        transcript: "I want to upgrade my service plan...",
-        sentiment: "positive",
-        confidence: 0.93
-      }
-    },
-    {
-      id: "TXN-007",
-      created: "2024-10-09 08:15:33",
-      duration: "2:58",
-      status: "declined",
-      quality: "low",
-      features: ["Recording"],
-      audioUrl: "/sample-audio-7.mp3",
-      rawData: {
-        id: "TXN-007",
-        timestamp: "2024-10-09T08:15:33.000Z",
-        caller: {
-          phone: "+1999012345",
-          location: "Boston, MA"
-        },
-        transcript: "Call declined by user",
-        sentiment: "neutral",
-        confidence: 0.65
-      }
-    },
-    {
-      id: "TXN-008",
-      created: "2024-10-08 16:42:18",
-      duration: "7:11",
-      status: "answered",
-      quality: "medium",
-      features: ["Recording", "Transcript"],
-      audioUrl: "/sample-audio-8.mp3",
-      rawData: {
-        id: "TXN-008",
-        timestamp: "2024-10-08T16:42:18.000Z",
-        caller: {
-          phone: "+1101112131",
-          location: "Austin, TX"
-        },
-        transcript: "I'm having trouble with my account access...",
-        sentiment: "frustrated",
-        confidence: 0.89
-      }
-    },
-    {
-      id: "TXN-009",
-      created: "2024-10-08 15:28:07",
-      duration: "3:33",
-      status: "unknown",
-      quality: "medium",
-      features: ["Transcript"],
-      audioUrl: "/sample-audio-9.mp3",
-      rawData: {
-        id: "TXN-009",
-        timestamp: "2024-10-08T15:28:07.000Z",
-        caller: {
-          phone: "+1212131415",
-          location: "Phoenix, AZ"
-        },
-        transcript: "Connection lost during call...",
-        sentiment: "neutral",
-        confidence: 0.78
-      }
-    },
-    {
-      id: "TXN-010",
-      created: "2024-10-08 14:55:21",
-      duration: "8:45",
-      status: "answered",
-      quality: "high",
-      features: ["Recording", "Transcript", "Sentiment", "Intent"],
-      audioUrl: "/sample-audio-10.mp3",
-      rawData: {
-        id: "TXN-010",
-        timestamp: "2024-10-08T14:55:21.000Z",
-        caller: {
-          phone: "+1313141516",
-          location: "Portland, OR"
-        },
-        transcript: "I need comprehensive support for my business account...",
-        sentiment: "professional",
-        confidence: 0.96
-      }
+
+      const response_data = await response.json();
+      console.log("Fetched transcripts:", response_data);
+
+      // Transform API data to match our Transcript interface
+      const transformedTranscripts = (response_data.data || []).map((item: any) => {
+        // Calculate duration from transcript or use default
+        const duration = item.duration || '0:00';
+        
+        return {
+          id: item.id || 'N/A',
+          created: item.created || new Date().toISOString(),
+          duration: duration,
+          status: item.status || 'answered',
+          quality: item.quality || 'medium',
+          features: ['Recording', 'Transcript'],
+          audioUrl: item.recording_uri,
+          rawData: item
+        };
+      });
+
+      setTranscripts(transformedTranscripts);
+      setTotalCount(response_data.count || transformedTranscripts.length);
+    } catch (err) {
+      console.error("Error fetching transcripts:", err);
+      toast.error("Failed to load transcripts", {
+        description: "Please try again or contact support.",
+        duration: 4000,
+      });
+      setTranscripts([]);
+    } finally {
+      setIsLoading(false);
     }
-  ];
+  };
 
   const getStatusBadgeStyle = (status: string) => {
     switch (status) {
@@ -252,10 +107,10 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
   };
 
   // Pagination logic
-  const totalPages = Math.ceil(transcripts.length / itemsPerPage);
+  const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentTranscripts = transcripts.slice(startIndex, endIndex);
+  const endIndex = Math.min(startIndex + itemsPerPage, totalCount);
+  const currentTranscripts = transcripts;
 
   const goToPage = (page: number) => {
     setCurrentPage(page);
@@ -271,6 +126,15 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
 
 
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-slate-600" />
+        <span className="ml-3 text-slate-600">Loading transcripts...</span>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-6">
@@ -285,12 +149,17 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
           </Button>
         </div>
         <div className="text-sm text-slate-600">
-          Total: {transcripts.length} transcripts | Page {currentPage} of {totalPages}
+          Total: {totalCount} transcripts | Page {currentPage} of {totalPages}
         </div>
       </div>
 
       <div className="bg-white rounded-lg border border-slate-200 overflow-hidden" style={{ marginTop: '2%' }}>
-        <Table>
+        {transcripts.length === 0 ? (
+          <div className="p-8 text-center text-slate-500">
+            No transcripts found.
+          </div>
+        ) : (
+          <Table>
           <TableHeader>
             <TableRow className="border-b border-slate-200">
               <TableHead className="w-28 px-6 py-4 text-left font-semibold text-slate-700">ID</TableHead>
@@ -304,8 +173,7 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
           </TableHeader>
           <TableBody>
             {currentTranscripts.map((transcript) => (
-              <>
-                <TableRow key={transcript.id} className="hover:bg-slate-50 border-b border-slate-100 h-40" style={{ height: '50px' }}>
+              <TableRow key={transcript.id} className="hover:bg-slate-50 border-b border-slate-100 h-40" style={{ height: '50px' }}>
                   <TableCell className="px-6 py-8 font-medium text-slate-900">{transcript.id}</TableCell>
                   <TableCell className="px-6 py-8 text-slate-700">{transcript.created}</TableCell>
                   <TableCell className="px-6 py-8 text-slate-700 font-medium">{formatDuration(transcript.duration)}</TableCell>
@@ -352,18 +220,18 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
                     </div>
                   </TableCell>
                 </TableRow>
-
-              </>
             ))}
           </TableBody>
         </Table>
+        )}
       </div>
 
       {/* Pagination Controls */}
-      <div className="flex items-center justify-between px-2">
-        <div className="text-sm text-slate-600">
-          Showing {startIndex + 1} to {Math.min(endIndex, transcripts.length)} of {transcripts.length} entries
-        </div>
+      {transcripts.length > 0 && (
+        <div className="flex items-center justify-between px-2">
+          <div className="text-sm text-slate-600">
+            Showing {startIndex + 1} to {endIndex} of {totalCount} entries
+          </div>
         
         <div className="flex items-center space-x-2">
           <Button
@@ -406,7 +274,8 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
