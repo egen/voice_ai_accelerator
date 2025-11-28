@@ -295,7 +295,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
 
         {/* Action Buttons */}
         {!isEditMode && (
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2" style={{gap: '10px'}}>
             <Button
               variant="outline"
               onClick={() => setShowDeleteDialog(true)}
@@ -320,13 +320,13 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
 
       {/* Bot Details Form */}
       <div className="bg-white rounded-lg border border-slate-200 p-6">
-        <h2 className="text-2xl font-bold text-slate-900 mb-6">{formData.daily_settings?.display_name || 'Bot Details'}</h2>
+        <h2 className="text-2xl font-bold text-slate-900 mb-4">{formData.daily_settings?.display_name || 'Bot Details'}</h2>
         
         {/* Daily Settings */}
-        <div className="mb-8">
+        <div style={{marginTop: '2em'}}>
           <h3 className="text-lg font-medium text-slate-800 mb-4">Daily Settings</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+            <div style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Display Name</label>
               <Input
                 value={formData.daily_settings.display_name}
@@ -336,7 +336,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
               />
             </div>
             
-            <div>
+            <div style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">SIP Mode</label>
               <Select
                 value={formData.daily_settings.sip_mode}
@@ -353,7 +353,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
               </Select>
             </div>
 
-            <div>
+            <div style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Number of Endpoints</label>
               <Input
                 type="number"
@@ -364,8 +364,8 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
               />
             </div>
 
-            <div className="space-y-4 border border-slate-200 rounded-md p-4 bg-slate-50">
-              <div className="flex items-center gap-3">
+            <div className="space-y-4 border border-slate-200 rounded-md p-4 bg-slate-50 mb-4">
+              <div className="flex items-center" style={{ gap: '7px'}}>
                 <input
                   type="checkbox"
                   id="audio-in"
@@ -378,7 +378,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   Audio In Enabled
                 </label>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center" style={{ gap: '7px'}}>
                 <input
                   type="checkbox"
                   id="audio-out"
@@ -391,7 +391,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   Audio Out Enabled
                 </label>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center" style={{ gap: '7px'}}>
                 <input
                   type="checkbox"
                   id="camera-out"
@@ -404,7 +404,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   Camera Out Enabled
                 </label>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center" style={{ gap: '7px'}}>
                 <input
                   type="checkbox"
                   id="video"
@@ -421,9 +421,9 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
           </div>
 
           {/* VAD Parameters */}
-          <div className="mt-6">
-            <h4 className="text-md font-medium text-slate-800 mb-3">Voice Activity Detection (VAD) Parameters</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div style={{marginTop: '15px'}}>
+            <h4 className="text-md font-medium text-slate-800 mb-4">Voice Activity Detection (VAD) Parameters</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Confidence ({formData.daily_settings.vad_params.confidence})</label>
                 <Input
@@ -448,7 +448,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   disabled={!isEditMode}
                 />
               </div>
-              <div>
+              <div style={{display: 'grid', rowGap: '7px'}}>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Start Secs ({formData.daily_settings.vad_params.start_secs})</label>
                 <Input
                   type="number"
@@ -459,7 +459,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   className="border-slate-300"
                 />
               </div>
-              <div>
+              <div style={{display: 'grid', rowGap: '7px'}}>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Stop Secs ({formData.daily_settings.vad_params.stop_secs})</label>
                 <Input
                   type="number"
@@ -475,10 +475,10 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
         </div>
 
         {/* Human LLM Configuration */}
-        <div className="mb-8">
+        <div style={{marginTop: '2em'}}>
           <h3 className="text-lg font-medium text-slate-800 mb-4">Human LLM Configuration</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+            <div style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Type ID</label>
               <Input
                 value={formData.human_llm.type_id}
@@ -487,7 +487,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                 className="border-slate-300"
               />
             </div>
-            <div>
+            <div style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Voice ID</label>
               <Input
                 value={formData.human_llm.voice_id}
@@ -496,7 +496,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                 className="border-slate-300"
               />
             </div>
-            <div>
+            <div style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Model</label>
               <Input
                 value={formData.human_llm.model}
@@ -505,7 +505,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                 className="border-slate-300"
               />
             </div>
-            <div>
+            <div style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Temperature ({formData.human_llm.temperature})</label>
               <Input
                 type="range"
@@ -517,7 +517,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                 disabled={!isEditMode}
               />
             </div>
-            <div className="md:col-span-2">
+            <div className="md:col-span-2" style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Functions (comma-separated)</label>
               <Input
                 value={formData.human_llm.functions.join(', ')}
@@ -527,7 +527,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                 placeholder="terminate_call, schedule_call"
               />
             </div>
-            <div className="md:col-span-2">
+            <div className="md:col-span-2" style={{display: 'grid', rowGap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Prompt</label>
               <Textarea
                 value={formData.human_llm.prompt}
@@ -542,10 +542,10 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
 
         {/* Voicemail LLM Configuration */}
         {formData.voicemail_llm && (
-          <div className="mb-8">
+          <div style={{marginTop: '2em'}}>
             <h3 className="text-lg font-medium text-slate-800 mb-4">Voicemail LLM Configuration</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
+            <div className="grid grid-cols-1 md:grid-cols-2" style={{gap: '7px'}}>
+              <div style={{display: 'grid', gap: '7px'}}>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Type ID</label>
                 <Input
                   value={formData.voicemail_llm.type_id}
@@ -554,7 +554,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   className="border-slate-300"
                 />
               </div>
-              <div>
+              <div style={{display: 'grid', gap: '7px'}}>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Voice ID</label>
                 <Input
                   value={formData.voicemail_llm.voice_id}
@@ -563,7 +563,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   className="border-slate-300"
                 />
               </div>
-              <div>
+              <div style={{display: 'grid', gap: '7px'}}>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Model</label>
                 <Input
                   value={formData.voicemail_llm.model}
@@ -584,7 +584,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   disabled={!isEditMode}
                 />
               </div>
-              <div className="md:col-span-2">
+              <div className="md:col-span-2" style={{display: 'grid', gap: '10px'}}>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Functions (comma-separated)</label>
                 <Input
                   value={formData.voicemail_llm.functions.join(', ')}
@@ -593,7 +593,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                   className="border-slate-300"
                 />
               </div>
-              <div className="md:col-span-2">
+              <div className="md:col-span-2" style={{display: 'grid', gap: '7px'}}>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Prompt</label>
                 <Textarea
                   value={formData.voicemail_llm.prompt}
@@ -608,11 +608,11 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
         )}
 
         {/* Additional Settings */}
-        <div className="mb-6">
+        <div style={{marginTop: '2em'}}>
           <h3 className="text-lg font-medium text-slate-800 mb-4">Additional Settings</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="border border-slate-200 rounded-md p-4 bg-slate-50">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center" style={{gap: '7px'}}>
                 <input
                   type="checkbox"
                   id="record-audio"
@@ -626,7 +626,7 @@ export function BotDetailView({ bot, onBack, onUpdate }: BotDetailViewProps) {
                 </label>
               </div>
             </div>
-            <div>
+            <div style={{display: 'grid', gap: '7px'}}>
               <label className="block text-sm font-medium text-slate-700 mb-2">Created</label>
               <Input
                 value={formData.created}

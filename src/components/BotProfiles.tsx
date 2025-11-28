@@ -147,14 +147,14 @@ export function BotProfiles({ onBotSelect }: BotProfilesProps) {
         </Select>
       </div>
       
-      <div className="flex-1 overflow-y-auto space-y-2 min-h-0" style={{ maxHeight: 'calc(5 * 60px)', minHeight: 'calc(5 * 60px)', overflowY: 'auto' }}>
+      <div className="flex-1 overflow-y-auto space-y-2 min-h-0 align-center" style={{ maxHeight: 'calc(5 * 60px)', minHeight: 'calc(5 * 60px)', overflowY: 'auto' }}>
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
             <span className="text-gray-500">Loading bot profiles...</span>
           </div>
         ) : filteredBots.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <span className="text-gray-500">No bots found</span>
+            <span className="text-gray-500">No bots found.</span>
           </div>
         ) : (
           filteredBots.map((bot) => (

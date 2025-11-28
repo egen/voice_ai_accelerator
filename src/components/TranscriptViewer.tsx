@@ -135,7 +135,7 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between" style={{marginBottom: '1em'}}>
         <div className="flex items-center space-x-4">
           <Button
             variant="outline"
@@ -161,14 +161,14 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
         {/* Left Column - Transcript Details */}
         <div className="lg:col-span-2 space-y-6">
           {/* Transcript Information */}
-          <div className="bg-white rounded-lg border border-slate-200 p-6">
+          <div className="bg-white rounded-lg border border-slate-200 p-6" style={{marginBottom: '1.5em'}}>
             <h3 className="text-lg font-medium text-slate-800 mb-4">Transcript Details</h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 [&>*]:min-w-0">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
                   Transcript ID
                 </label>
-                <div className="text-sm text-slate-900 font-mono bg-slate-50 p-2 rounded">
+                <div className="text-sm text-slate-900 font-mono bg-slate-50 p-2 rounded break-all whitespace-pre-wrap" style={{width: 'fit-content'}}>
                   {transcript.id}
                 </div>
               </div>
@@ -208,10 +208,10 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
                 <label className="block text-sm font-medium text-slate-700 mb-1">
                   Spec ID
                 </label>
-                <div className="text-sm text-slate-900 font-mono bg-slate-50 p-2 rounded">
-                  {typeof (transcriptData?.spec || transcript.rawData?.spec) === 'object' 
-                    ? JSON.stringify(transcriptData?.spec || transcript.rawData?.spec) 
-                    : (transcriptData?.spec || transcript.rawData?.spec || 'N/A')}
+                <div className="text-sm text-slate-900 font-mono bg-slate-50 p-2 rounded break-all whitespace-pre-wrap">
+                  {typeof (transcriptData?.spec || transcript.rawData?.spec) === "object"
+                    ? JSON.stringify(transcriptData?.spec || transcript.rawData?.spec, null, 2)
+                    : (transcriptData?.spec || transcript.rawData?.spec || "N/A")}
                 </div>
               </div>
               <div>
@@ -226,7 +226,7 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
           </div>
 
           {/* Call Recording */}
-          <div className="bg-white rounded-lg border border-slate-200 p-6">
+          <div className="bg-white rounded-lg border border-slate-200 p-6" style={{marginBottom: '1.5em'}}>
             <h3 className="text-lg font-medium text-slate-800 mb-4">Call Recording</h3>
             <div className="space-y-4">
               <div className="flex items-center space-x-4">
@@ -245,7 +245,7 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
                     </div>
                   )}
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex space-x-2" style={{gap: '7px'}}>
                   <Button
                     size="sm"
                     variant="outline"
@@ -271,9 +271,9 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
           </div>
 
           {/* Data View Tabs */}
-          <div className="bg-white rounded-lg border border-slate-200">
+          <div className="bg-white rounded-lg border border-slate-200" style={{marginBottom: '1.5em'}}>
             <div className="border-b border-slate-200">
-              <nav className="flex space-x-8 px-6">
+              <nav className="flex space-x-8 p-3">
                 <button
                   onClick={() => setActiveTab("details")}
                   className={`py-4 px-1 border-b-2 font-medium text-sm ${
@@ -344,6 +344,7 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
                     value={JSON.stringify(transcriptData || transcript.rawData, null, 2)}
                     readOnly
                     className="min-h-[400px] font-mono text-sm"
+                    style={{minHeight: '200px'}}
                   />
                 </div>
               )}
@@ -352,10 +353,10 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
         </div>
 
         {/* Right Column - Quick Info */}
-        <div className="space-y-6">
-          <div className="bg-white rounded-lg border border-slate-200 p-4">
+        <div className="lg:col-span-1 space-y-6">
+          <div className="bg-white rounded-lg border border-slate-200 p-4" style={{marginBottom: '1.5em'}}>
             <h4 className="font-medium text-slate-800 mb-3">Quick Information</h4>
-            <div className="space-y-3 text-sm">
+            <div className="space-y-3 text-sm" style={{rowGap: '7px', marginTop: '1em'}}>
               <div className="flex justify-between">
                 <span className="text-slate-600">ID:</span>
                 <span className="font-mono text-slate-900">{transcript.id}</span>
@@ -379,9 +380,9 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4" style={{marginBottom: '1.5em'}}>
             <h4 className="font-medium text-slate-800 mb-3">Available Features</h4>
-            <div className="space-y-2">
+            <div className="space-y-2" style={{rowGap: '7px', marginTop: '1em'}}>
               {transcript.features.map((feature) => (
                 <div key={feature} className="flex items-center space-x-2">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -391,9 +392,9 @@ export function TranscriptViewer({ transcript, onBack }: TranscriptViewerProps) 
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-slate-200 p-4">
+          <div className="bg-white rounded-lg border border-slate-200 p-4" style={{marginBottom: '1.5em'}}>
             <h4 className="font-medium text-slate-800 mb-3">Actions</h4>
-            <div className="space-y-2">
+            <div className="space-y-2" style={{rowGap: '7px', marginTop: '1em'}}>
               <Button 
                 variant="outline" 
                 size="sm" 

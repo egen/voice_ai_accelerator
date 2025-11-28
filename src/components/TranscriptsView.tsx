@@ -106,6 +106,13 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
     return `${minutes} mins ${seconds} secs`;
   };
 
+  const parseDateTime = (timestamp: string) => {
+    const dateObj = new Date(timestamp);
+    const date = dateObj.toISOString().split("T")[0];
+    const time = dateObj.toISOString().split("T")[1].split(".")[0];
+    return `${date} ${time}`;
+  }
+
   // Pagination logic
   const totalPages = Math.ceil(totalCount / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -175,7 +182,7 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
             {currentTranscripts.map((transcript) => (
               <TableRow key={transcript.id} className="hover:bg-slate-50 border-b border-slate-100 h-40" style={{ height: '50px' }}>
                   <TableCell className="px-6 py-8 font-medium text-slate-900">{transcript.id}</TableCell>
-                  <TableCell className="px-6 py-8 text-slate-700">{transcript.created}</TableCell>
+                  <TableCell className="px-6 py-8 text-slate-700">{parseDateTime(transcript.created)}</TableCell>
                   <TableCell className="px-6 py-8 text-slate-700 font-medium">{formatDuration(transcript.duration)}</TableCell>
                   <TableCell className="px-6 py-8">
                     <div 
@@ -228,7 +235,7 @@ export function TranscriptsView({ onViewDetails, onBack }: TranscriptsViewProps)
 
       {/* Pagination Controls */}
       {transcripts.length > 0 && (
-        <div className="flex items-center justify-between px-2">
+        <div className="flex items-center justify-between px-2" style={{marginTop: '1em'}}>
           <div className="text-sm text-slate-600">
             Showing {startIndex + 1} to {endIndex} of {totalCount} entries
           </div>
