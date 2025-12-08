@@ -2,10 +2,11 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { ArrowLeft, Phone, PhoneOff, Mic, MicOff } from "lucide-react";
+import { ArrowLeft, Phone, PhoneOff, Mic, MicOff, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { toast } from "sonner";
 
 interface LiveCallScreenProps {
   onBack: () => void;
@@ -36,9 +37,58 @@ export default function LiveCallScreen({ onBack }: LiveCallScreenProps) {
   const [isCallEnded, setIsCallEnded] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
   const [sentimentData, setSentimentData] = useState<SentimentData[]>([]);
+  const [botProfiles, setBotProfiles] = useState<any[]>([]);
+  const [isLoadingBots, setIsLoadingBots] = useState(true);
+  const [isStartingCall, setIsStartingCall] = useState(false);
 
   // Ref for auto-scrolling to new messages
   const transcriptionContainerRef = useRef<HTMLDivElement>(null);
+
+  // Fetch bot profiles on component mount
+  useEffect(() => {
+    const fetchBotProfiles = async () => {
+      setIsLoadingBots(true);
+      try {
+        const response = await fetch(
+          'https://voice-ai-accelerator-844712207023.us-central1.run.app/v1/specs/?limit=100&offset=0',
+          {
+            headers: {
+              'accept': 'application/json'
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch bot profiles: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('Fetched bot profiles:', data);
+        
+        // Transform API response to bot profile format
+        const transformedBots = (data.data || []).map((spec: any) => {
+          const displayName = spec.data?.daily_settings?.display_name || spec.id;
+          return {
+            id: spec.id,
+            name: displayName
+          };
+        });
+        
+        setBotProfiles(transformedBots);
+      } catch (err) {
+        console.error('Error fetching bot profiles:', err);
+        toast.error('Failed to load bot profiles', {
+          description: 'Please try again or contact support.',
+          duration: 4000,
+        });
+        setBotProfiles([]);
+      } finally {
+        setIsLoadingBots(false);
+      }
+    };
+
+    fetchBotProfiles();
+  }, []);
 
   // Auto-scroll to new messages
   useEffect(() => {
@@ -114,7 +164,69 @@ export default function LiveCallScreen({ onBack }: LiveCallScreenProps) {
     return cleanup;
   }, [isCallActive, isCallEnded]);
 
-  const handleStartCall = () => {
+  const handleStartCall = async () => {
+    // Validate form
+    if (!formData.interactionType || !formData.customerName || !formData.selectedBot) {
+      toast.error('Please fill in all required fields', {
+        description: 'Interaction type, customer name, and bot profile are required.',
+        duration: 3000,
+      });
+      return;
+    }
+
+    if (formData.interactionType === 'outbound' && !formData.phoneNumber) {
+      toast.error('Phone number is required for outbound calls', {
+        duration: 3000,
+      });
+      return;
+    }
+
+    // If outbound, trigger the API
+    if (formData.interactionType === 'outbound') {
+      setIsStartingCall(true);
+      try {
+        const response = await fetch(
+          `https://voice-ai-accelerator-844712207023.us-central1.run.app/v1/calls/outbound/?spec_id=${formData.selectedBot}`,
+          {
+            method: 'POST',
+            headers: {
+              'accept': 'application/json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              dialout_number: formData.phoneNumber,
+              name: formData.customerName
+            })
+          }
+        );
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Failed to start outbound call:', errorText);
+          throw new Error(`Failed to start outbound call: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('Outbound call started:', data);
+        
+        toast.success('Outbound call initiated!', {
+          description: `Calling ${formData.customerName} at ${formData.phoneNumber}`,
+          duration: 3000,
+        });
+      } catch (err) {
+        console.error('Error starting outbound call:', err);
+        toast.error('Failed to start outbound call', {
+          description: 'Please try again or contact support.',
+          duration: 4000,
+        });
+        setIsStartingCall(false);
+        return;
+      } finally {
+        setIsStartingCall(false);
+      }
+    }
+
+    // Start the call UI
     setIsCallActive(true);
     setTranscript([]);
     setSentimentData([]);
@@ -189,8 +301,8 @@ export default function LiveCallScreen({ onBack }: LiveCallScreenProps) {
                     <SelectValue placeholder="Select interaction type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="phone-call">Phone Call</SelectItem>
-                    <SelectItem value="daily-room">Daily.co Room</SelectItem>
+                    <SelectItem value="inbound">Inbound</SelectItem>
+                    <SelectItem value="outbound">Outbound</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -215,31 +327,35 @@ export default function LiveCallScreen({ onBack }: LiveCallScreenProps) {
                   onValueChange={(value: string) =>
                     setFormData(prev => ({ ...prev, selectedBot: value }))
                   }
+                  disabled={isLoadingBots}
                 >
                   <SelectTrigger className="border-slate-300">
-                    <SelectValue placeholder="Choose a bot" />
+                    <SelectValue placeholder={isLoadingBots ? "Loading bots..." : "Choose a bot"} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="bot-a">Bot A - Healthcare</SelectItem>
-                    <SelectItem value="bot-b">Bot B - Finance</SelectItem>
-                    <SelectItem value="bot-c">Bot C - Retail</SelectItem>
-                    <SelectItem value="bot-d">Bot D - Public Sector</SelectItem>
+                    {botProfiles.map((bot) => (
+                      <SelectItem key={bot.id} value={bot.id}>
+                        {bot.name || bot.id}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="phoneNumber">Phone Number</Label>
-                <Input
-                  id="phoneNumber"
-                  value={formData.phoneNumber}
-                  onChange={e =>
-                    setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))
-                  }
-                  placeholder="+1 (555) 123-4567"
-                  className="border-slate-300 focus:border-slate-500"
-                />
-              </div>
+              {formData.interactionType === 'outbound' && (
+                <div className="space-y-2">
+                  <Label htmlFor="phoneNumber">Phone Number *</Label>
+                  <Input
+                    id="phoneNumber"
+                    value={formData.phoneNumber}
+                    onChange={e =>
+                      setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))
+                    }
+                    placeholder="+1 (555) 123-4567"
+                    className="border-slate-300 focus:border-slate-500"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -247,6 +363,7 @@ export default function LiveCallScreen({ onBack }: LiveCallScreenProps) {
           <div className="flex justify-center">
             <Button
               onClick={handleStartCall}
+              disabled={isStartingCall || isLoadingBots}
               className="w-96 bg-green-600 hover:bg-green-700 text-white border-2 border-green-700 font-bold"
               style={{
                 backgroundColor: '#16a34a',
@@ -257,11 +374,21 @@ export default function LiveCallScreen({ onBack }: LiveCallScreenProps) {
                 fontWeight: 'bold',
                 borderRadius: '6px',
                 padding: '12px 16px',
-                cursor: 'pointer'
+                cursor: isStartingCall || isLoadingBots ? 'not-allowed' : 'pointer',
+                opacity: isStartingCall || isLoadingBots ? 0.6 : 1
               }}
             >
-              <Phone className="w-4 h-4 mr-2" />
-              Start Call
+              {isStartingCall ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Starting Call...
+                </>
+              ) : (
+                <>
+                  <Phone className="w-4 h-4 mr-2" />
+                  Start Call
+                </>
+              )}
             </Button>
           </div>
         </div>
